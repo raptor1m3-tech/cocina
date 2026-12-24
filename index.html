@@ -136,12 +136,11 @@ dialog h2{font-size:2rem;margin-bottom:.3rem}
 <div id="tk"></div>
 <div id="toast" hidden></div>
 
-<script src="config.js"></script>
 <script>
 /* Los datos de Firebase van en config.js */
-const CFG={dbUrl:((window.EP||{}).db||'').replace(/\/$/,''),apiKey:(window.EP||{}).apiKey||''};
-/* RAPIDO: 1 = entra sin contraseña (solo pruebas); 0 = pide correo y contraseña */
-const RAPIDO=1,LOCAL=!CFG.dbUrl;
+const CFG={dbUrl:'',apiKey:''};
+/* RAPIDO: entra sin contraseña (solo pruebas) */
+const RAPIDO=1,LOCAL=true;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+(+n||0).toLocaleString('es-MX');
@@ -169,8 +168,17 @@ function after(){
  const ids=Object.keys(ORD).filter(i=>ORD[i]&&ORD[i].ts);
  if(seen){const nw=ids.filter(i=>!seen.has(i));if(nw.length){nw.forEach(i=>fresh.add(i));beep()}}
  seen=new Set(ids);render()}
-/* sin Firebase: revisa este navegador cada 2 segundos */
-async function sync(){try{ORD=await db('GET','pedidos')}catch{return}after()}
+/* canal de pruebas: recibe los pedidos de la carta (ntfy.sh, sin cuenta) */
+const CANAL='https://ntfy.sh/elpatio-pruebas-a97fe8e3c72d';
+const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+function llega(o){if(!o||!o.id||lee('patio_borrados',[]).includes(o.id))return;
+ const L=lee('patio_pedidos',{});if(!L[o.id]){L[o.id]=o;localStorage.setItem('patio_pedidos',JSON.stringify(L))}ORD=L;after()}
+function sync(){ORD=lee('patio_pedidos',{});after();
+ const s=new EventSource(CANAL+'/sse?since=all');
+ s.onopen=()=>$('#off').hidden=true;s.onerror=()=>$('#off').hidden=false;
+ s.onmessage=async e=>{try{const m=JSON.parse(e.data);
+  /* los pedidos muy grandes llegan como archivo adjunto */
+  llega(m.attachment?await(await fetch(m.attachment.url)).json():JSON.parse(m.message))}catch{}}}
 /* Firebase: conexión en vivo, solo llegan los cambios (no gasta descarga) */
 let es=null;
 function stream(){
@@ -252,7 +260,7 @@ $('#dok').onclick=async()=>{
  catch{$('#derr').textContent='No se pudo eliminar, intenta de nuevo.'}};
 
 /* pruebas: elimina de un toque, sin confirmar */
-async function borrar(o){try{await db('DELETE','pedidos/'+o.id);delete ORD[o.id];render();toast_ok('Pedido eliminado')}catch{toast('No se pudo eliminar, intenta de nuevo')}}
+async function borrar(o){try{await db('DELETE','pedidos/'+o.id);localStorage.setItem('patio_borrados',JSON.stringify([...lee('patio_borrados',[]),o.id]));delete ORD[o.id];render();toast_ok('Pedido eliminado')}catch{toast('No se pudo eliminar, intenta de nuevo')}}
 
 /* ticket */
 function ticket(o){
@@ -269,7 +277,7 @@ function ticket(o){
 
 /* ---- sesión ---- */
 function entrar(){$('#lg').hidden=true;$('#app').hidden=false;
- if(LOCAL){sync();setInterval(sync,2000)}
+ if(LOCAL){sync()}
  else{stream();if(!RAPIDO)setInterval(()=>login(cred.email,cred.pw).then(stream).catch(()=>{}),50*60*1000)}
  setInterval(render,30000)}
 $('#lf').onsubmit=async e=>{e.preventDefault();const em=$('#em').value.trim(),pw=$('#pw').value;
@@ -280,4 +288,3 @@ $('#out').onclick=()=>{if(confirm('¿Cerrar la sesión de cocina?'))location.rel
 </script>
 </body>
 </html>
-
