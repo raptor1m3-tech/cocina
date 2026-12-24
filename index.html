@@ -1,67 +1,283 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Cocina · El Patio</title>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cocina · El Patio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#1d2a24;color:#f5f1e6}
-header{position:sticky;top:0;z-index:2;background:#14201a;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}h1{font-size:20px;margin:0 auto 0 0}
-button,input,select,textarea{font:inherit;border-radius:8px;border:1px solid #5b6f64;padding:8px 12px;background:#2b3d34;color:inherit}button{cursor:pointer}
-button[aria-pressed=true],.p{background:#f2c14e;color:#1d2a24;border-color:#f2c14e;font-weight:700}
-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;padding:14px;align-items:start}
-.t{background:#fffdf6;color:#1b1b1b;border-radius:10px;overflow:hidden}.t h2{margin:0;padding:10px 12px;font-size:19px;display:flex;justify-content:space-between;background:#2e7d4f;color:#fff}
-.t.o h2{background:#e8820c;color:#111}.t.r h2{background:#c62828}.t.r{outline:4px solid #ff5a4f}.b{padding:10px 12px}.b p{margin:4px 0}
-.i{display:block;width:100%;text-align:left;background:none;color:#111;border:0;border-bottom:1px dashed #bbb;border-radius:0;padding:7px 0}.i.ok{text-decoration:line-through;opacity:.45}.i small{display:block}
-.n{background:#fff0b3;padding:6px;border-radius:6px}.a{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.a button{background:#e9e5d8;color:#111}.a .p{background:#1d2a24;color:#fff}
-dialog{border:0;border-radius:12px;background:#14201a;color:#f5f1e6;width:min(440px,94vw)}dialog::backdrop{background:#000a}dialog input,dialog select,dialog textarea{width:100%;margin:4px 0}
-#tk{display:none}.v{grid-column:1/-1;text-align:center;opacity:.7;padding:50px}
-@media print{body{background:#fff;color:#000}body>:not(#tk){display:none!important}#tk{display:block;width:72mm;font:12px monospace;white-space:pre-wrap}@page{margin:3mm}}
-</style></head><body>
-<header><h1>Cocina El Patio <small id="st"></small></h1>
-<span id="tabs"></span><button id="add">+ Pedido</button><button id="snd">🔇 Activar sonido</button><button id="cfg">Tiempos</button></header>
-<main id="m"></main><pre id="tk"></pre><dialog id="d"></dialog>
+:root{--bg:#141b17;--bg2:#1b251f;--ink:#ebe5d4;--mute:#a9b3a2;--sage:#8fa58a;--brass:#c8a96b;--line:rgba(200,169,107,.35);--red:#d9715b;--amb:#e0b24f;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--sans)}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:var(--ink)}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.b{background:none;border:1px solid var(--brass);border-radius:999px;padding:.5rem 1.1rem;min-height:2.6rem}
+.b:hover{background:rgba(200,169,107,.16)}
+.b.p{background:var(--brass);color:#17201b;font-weight:500}
+.b.r{border-color:var(--red);color:var(--red)}
+.b:disabled{opacity:.4;cursor:not-allowed}
+input,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;margin-top:.3rem}
+label{display:block;color:var(--mute);font-size:.9rem;margin-bottom:.8rem}
+#lg{min-height:100vh;display:grid;place-items:center;padding:1rem}
+#lg form{width:min(380px,100%);background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:1.8rem}
+h1,h2{font-family:var(--serif);margin:0}
+#lg h1{font-size:2.6rem}
+.top{position:sticky;top:0;z-index:5;background:rgba(20,27,23,.96);border-bottom:1px solid var(--line);padding:.7rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.top h1{font-size:1.9rem;margin-right:auto}
+.top .st{color:var(--mute);font-size:.9rem}.top .st b{color:var(--brass);font-size:1.15rem}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;padding:.8rem 1rem 0}
+.tabs button{background:none;border:1px solid var(--line);border-radius:999px;padding:.4rem 1rem;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--brass);color:#17201b;border-color:var(--brass);font-weight:500}
+#off{background:var(--red);color:#fff;text-align:center;padding:.4rem}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;padding:1rem;align-items:start}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:3rem 1rem}
+.oc{background:var(--bg2);border:1px solid var(--line);border-top:5px solid var(--sage);border-radius:12px;padding:1rem}
+.oc.warn{border-top-color:var(--amb)}.oc.late{border-top-color:var(--red)}.oc.done{border-top-color:#4d5c4a;opacity:.82}
+.oc.new{animation:nw 1.6s ease 3}
+@keyframes nw{50%{box-shadow:0 0 0 4px var(--brass)}}
+.oc>header{display:flex;justify-content:space-between;gap:.6rem}
+.fo{font:600 2rem/1 var(--serif);color:var(--brass)}
+.oc small{display:block;color:var(--mute)}
+.tg{display:flex;flex-direction:column;gap:.3rem;align-items:flex-end;font-size:.85rem}
+.tg span{border:1px solid var(--line);border-radius:999px;padding:0 .7rem}
+.tg .ok{border-color:var(--sage);color:var(--sage)}.tg .nb{border-color:var(--amb);color:var(--amb)}
+.cl{margin:.6rem 0;color:var(--mute)}
+.it,.it ul{list-style:none;margin:0;padding:0}
+.it>li{padding:.5rem 0;border-top:1px dotted var(--line);font-size:1.05rem}
+.it>li>b{color:var(--brass)}.it>li>em{float:right;font-style:normal;color:var(--mute);font-size:.9rem}
+.it ul{margin:.2rem 0 0 1.6rem;font-size:.93rem;color:var(--ink)}
+.it ul li::before{content:"· ";color:var(--brass)}
+.bx{margin-top:.6rem;padding:.5rem .7rem;border-radius:8px;background:rgba(143,165,138,.12);font-size:.92rem}
+.bx.wr{background:rgba(224,178,79,.15);border:1px solid var(--amb)}
+.bx h4{margin:0 0 .15rem;font:500 .75rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.bx p{margin:.15rem 0}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin:.8rem 0 .6rem;font:600 1.4rem var(--serif)}
+.tot b{font-size:2rem;color:var(--brass)}
+.acts{display:flex;flex-wrap:wrap;gap:.4rem}
+.acts .b{flex:1 1 auto;padding:.4rem .7rem;font-size:.92rem}
+dialog{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:16px;padding:1.4rem;width:min(440px,calc(100% - 1.5rem))}
+dialog::backdrop{background:rgba(8,12,10,.75)}
+dialog h2{font-size:2rem;margin-bottom:.3rem}
+.ch{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.ch button{background:none;border:1px solid var(--line);border-radius:999px;padding:.45rem 1rem}
+.ch button[aria-pressed=true]{background:var(--brass);color:#17201b;border-color:var(--brass)}
+.big{font:600 2.6rem var(--serif);color:var(--brass)}
+.err{color:var(--red);min-height:1.3em;margin:.2rem 0}
+.row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--red);color:#fff;padding:.6rem 1.2rem;border-radius:999px;z-index:20}
+#tk{display:none}
+@media print{
+ body>*:not(#tk){display:none!important}
+ body{background:#fff}
+ #tk{display:block;width:72mm;color:#000;font:12px/1.35 "Courier New",monospace}
+ #tk h2{text-align:center;font-size:20px;margin:0}
+ #tk p{margin:.2em 0}#tk .c{text-align:center}
+ #tk hr{border:0;border-top:1px dashed #000;margin:6px 0}
+ #tk .r{display:flex;justify-content:space-between;gap:6px}
+ #tk .d{padding-left:10px;font-size:11px}
+ @page{margin:3mm}
+}
+</style>
+</head>
+<body>
+
+<main id="lg">
+ <form id="lf" autocomplete="off">
+  <h1>Cocina</h1>
+  <p style="color:var(--mute);margin:.2rem 0 1.2rem">El Patio · acceso solo para personal</p>
+  <label id="emw">Correo<input id="em" type="email" autocomplete="username"></label>
+  <label><span id="pwl">Contraseña</span><input id="pw" type="password" autocomplete="current-password" required></label>
+  <p class="err" id="le"></p>
+  <button class="b p" style="width:100%">Entrar</button>
+ </form>
+</main>
+
+<div id="app" hidden>
+ <div id="off" hidden>Sin conexión, reintentando…</div>
+ <div class="top">
+  <h1>Cocina · El Patio</h1>
+  <span class="st">Cobrado hoy <b id="cob">$0</b></span>
+  <button class="b" id="snd" type="button">🔔 Sonido: sí</button>
+  <button class="b" id="out" type="button">Salir</button>
+ </div>
+ <div class="tabs" id="tabs">
+  <button data-f="pend" aria-pressed="true">Pendientes <span></span></button>
+  <button data-f="hecho" aria-pressed="false">Hechos hoy <span></span></button>
+  <button data-f="cobrar" aria-pressed="false">Por cobrar <span></span></button>
+  <button data-f="todos" aria-pressed="false">Todos <span></span></button>
+ </div>
+ <div id="grid"></div>
+</div>
+
+<dialog id="pay">
+ <h2>Cobrar <span id="pf"></span></h2>
+ <div class="big" id="pt"></div>
+ <div class="ch" id="pm"></div>
+ <label id="rcw">Recibido en efectivo<input id="rc" type="number" min="0" step="1" inputmode="decimal"></label>
+ <p id="cg" style="font:600 1.4rem var(--serif);margin:0"></p>
+ <div class="row"><button class="b" id="pex" type="button">Monto exacto</button><button class="b" id="pcx" type="button">Cancelar</button><button class="b p" id="pok" type="button">Registrar cobro</button></div>
+</dialog>
+
+<dialog id="del">
+ <h2 style="color:var(--red)">Eliminar <span id="df"></span></h2>
+ <p id="dsum" style="margin:.2rem 0 1rem;color:var(--mute)"></p>
+ <label>Motivo
+  <select id="dm"><option value="">Elige un motivo…</option><option>Cancelado por el cliente</option><option>Error del cliente al pedir</option><option>Pedido duplicado</option><option>Pedido de prueba</option><option>Otro</option></select></label>
+ <label>Escribe el folio para confirmar<input id="dc" autocomplete="off" placeholder="Folio"></label>
+ <label>Tu contraseña<input id="dp" type="password" autocomplete="current-password"></label>
+ <p class="err" id="derr"></p>
+ <p style="color:var(--mute);font-size:.82rem;margin:0">Se borra de la cocina y queda un registro con motivo, fecha y quién lo eliminó.</p>
+ <div class="row"><button class="b" id="dcx" type="button">Cancelar</button><button class="b r" id="dok" type="button" disabled>Eliminar pedido</button></div>
+</dialog>
+
+<div id="tk"></div>
+<div id="toast" hidden></div>
+
 <script src="config.js"></script>
 <script>
-const $=s=>document.querySelector(s),E=window.EP||{},esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),L=x=>x?Object.values(x):[];
-const hechos=new Set();let P={},tab='activos',known=null,ac,tok,ref,es,T=[10,20];try{T=JSON.parse(localStorage.ep_t)||T}catch(e){}
-const local=()=>{try{return JSON.parse(localStorage.ep_pedidos||'{}')}catch(e){return{}}};
-function got(d){const ids=Object.keys(d||{});if(known&&ids.some(i=>!known.has(i)&&d[i].estado=='nuevo'))ding();known=new Set([...(known||[]),...ids]);P=d||{};draw()}
-async function api(path,method,body){const r=await fetch(E.db+path+'.json?auth='+tok,{method,body:body&&JSON.stringify(body)});if(!r.ok)throw Error(r.status);return r.json()}
-async function load(){if(!E.db)return got(local());try{got(await api('/pedidos','GET'));$('#st').textContent='· en línea'}catch(e){$('#st').textContent='· SIN CONEXIÓN'}}
-async function save(id,ch){try{if(E.db)await api('/pedidos/'+id,ch?'PATCH':'DELETE',ch);else{const a=local();ch?a[id]={...a[id],...ch}:delete a[id];localStorage.ep_pedidos=JSON.stringify(a)}}catch(e){alert('No se guardó. Revisa el internet.')}load()}
-/* sesión */
-async function auth(url,body){const r=await fetch(url+'?key='+E.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0;const j=await r.json();tok=j.idToken||j.id_token;ref=j.refreshToken||j.refresh_token;localStorage.ep_r=ref;listen()}
-const renew=()=>auth('https://securetoken.googleapis.com/v1/token',{grant_type:'refresh_token',refresh_token:ref}).catch(()=>{$('#st').textContent='· SIN CONEXIÓN';setTimeout(renew,10000)});
-function listen(){es&&es.close();es=new EventSource(E.db+'/pedidos.json?auth='+tok);es.addEventListener('put',load);es.addEventListener('patch',load);es.addEventListener('auth_revoked',renew);es.onerror=()=>$('#st').textContent='· reconectando'}
-function login(msg=''){modal(`<h3>Entrar a cocina</h3><p>${msg}</p><input name="u" type="email" placeholder="Correo" required><input name="c" type="password" placeholder="Contraseña" required><button class="p">Entrar</button>`,f=>auth('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',{email:f.u.value,password:f.c.value,returnSecureToken:true}).catch(()=>login('Correo o contraseña incorrectos.')));$('#d').oncancel=e=>e.preventDefault()}
-function modal(html,ok){const d=$('#d');d.oncancel=null;d.innerHTML=`<form>${html} <button type="button" onclick="d.close()" ${html.includes('type="password"')?'hidden':''}>Cancelar</button></form>`;d.firstChild.onsubmit=e=>{e.preventDefault();d.close();ok(e.target)};d.open||d.showModal()}
-/* sonido */
-function ding(){if(!ac)return;[880,1175,1568].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.36)});navigator.vibrate?.(300)}
-$('#snd').onclick=()=>{ac=ac||new AudioContext();ac.resume();ding();$('#snd').textContent='🔔 Sonido activo';navigator.wakeLock?.request('screen').catch(()=>{})};
-setInterval(()=>Object.values(P).some(o=>o.estado=='nuevo')&&ding(),20000);
-/* pantalla */
-const TABS={activos:['nuevo','preparando','listo'],cobrados:['cobrado'],eliminados:['eliminado']};
-const mins=o=>Math.max(0,Math.floor(((o.fin||Date.now())-o.creado)/60000)),hora=t=>new Date(t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
-function draw(){const all=Object.entries(P).filter(([,o])=>o&&o.creado),list=all.filter(([,o])=>TABS[tab].includes(o.estado)).sort((a,b)=>tab=='activos'?a[1].creado-b[1].creado:b[1].creado-a[1].creado);
-$('#tabs').innerHTML=Object.keys(TABS).map(k=>`<button data-tab="${k}" aria-pressed="${k==tab}">${k} ${all.filter(([,o])=>TABS[k].includes(o.estado)).length}</button>`).join(' ');
-const hoy=all.filter(([,o])=>o.estado=='cobrado'&&new Date(o.fin).toDateString()==new Date().toDateString());
-$('#m').innerHTML=(tab=='cobrados'?`<div class="v">Cobrado hoy: ${hoy.length} pedidos, $${hoy.reduce((a,[,o])=>a+(+o.total||0),0)}</div>`:'')+(list.map(([id,o])=>{const m=mins(o),B=(a,t,c='')=>`<button class="${c}" data-a="${a}" data-id="${esc(id)}">${t}</button>`;
-return `<article class="t ${tab!='activos'?'':m>=T[1]?'r':m>=T[0]?'o':''}"><h2><span>${o.mesa?'Mesa '+esc(o.mesa):esc(o.tipo||'Pedido')}</span><span>${m} min</span></h2><div class="b"><p><b>${esc(o.nombre)}</b> · ${hora(o.creado)} · ${esc(o.estado)}</p>`
-+L(o.personas).map(p=>`<p><b>${esc(p.n)}</b></p>`+[...L(p.items),...L(p.extras).map(x=>({nombre:x}))].map(i=>`<button class="i" data-a="tick"><b>${i.c?esc(i.c)+' × ':''}${esc(i.nombre)}</b>${L(i.det).map(x=>`<small>${esc(x)}</small>`).join('')}</button>`).join('')).join('')
-+[o.ajustes,o.notas].filter(Boolean).map(x=>`<p class="n">⚠️ ${esc(x)}</p>`).join('')+`<p><b>Total $${esc(o.total)}</b></p><div class="a">`
-+(o.estado=='nuevo'?B('preparando','Preparar','p'):o.estado=='preparando'?B('listo','Listo','p'):o.estado=='listo'?B('cobrar','Cobrar','p'):B('volver','Regresar a cocina'))
-+B('print','🖨️ Ticket')+(tab=='eliminados'?B('borrar','Borrar para siempre'):B('quitar','Eliminar'))+'</div></div></article>'}).join('')||'<div class="v">No hay pedidos aquí.</div>');
-document.querySelectorAll('.t').forEach(t=>t.querySelectorAll('.i').forEach((b,n)=>{b.dataset.k=t.querySelector('[data-id]').dataset.id+'|'+n;b.classList.toggle('ok',hechos.has(b.dataset.k))}))}
-function ticket(o,pago){$('#tk').textContent=['EL PATIO','Cocina de casa desde 1999','Tel. 55 6939 5408','',new Date(o.creado).toLocaleString('es-MX'),(o.tipo||'')+(o.mesa?' · Mesa '+o.mesa:''),'Cliente: '+o.nombre,'--------------------------------',
-...L(o.personas).flatMap(p=>[p.n,...L(p.items).flatMap(i=>[i.c+' x '+i.nombre+'  $'+i.imp,...L(i.det).map(x=>'   '+x)]),...L(p.extras).map(x=>' '+x)]),'--------------------------------',o.ajustes,o.notas,'TOTAL: $'+o.total,o.pago?'Recibido: $'+o.pago+'\nCambio: $'+(o.pago-o.total):'','¡Gracias por su visita!'].filter(x=>x!==undefined&&x!=='').join('\n');print()}
-document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){tab=b.dataset.tab;return draw()}const a=b.dataset.a,id=b.dataset.id,o=P[id];if(!a)return;
-if(a=='tick')return void(b.classList.toggle('ok')?hechos.add(b.dataset.k):hechos.delete(b.dataset.k));
-if(a=='preparando'||a=='listo')save(id,{estado:a});
-if(a=='volver')save(id,{estado:'preparando',fin:null});
-if(a=='print')ticket(o);
-if(a=='cobrar')modal(`<h3>Cobrar $${esc(o.total)}</h3><input name="p" type="number" min="${+o.total||0}" value="${+o.total||0}" required aria-label="Recibido"><button class="p">Cobrar e imprimir</button>`,f=>{const c={estado:'cobrado',pago:+f.p.value,fin:Date.now()};ticket({...o,...c});save(id,c)});
-if(a=='quitar')modal(`<h3>¿Eliminar pedido de ${esc(o.nombre)}?</h3><select name="r"><option>Cliente canceló</option><option>Duplicado</option><option>Error</option><option>Broma o falso</option></select><button class="p">Eliminar</button>`,f=>save(id,{estado:'eliminado',motivo:f.r.value,fin:Date.now()}));
-if(a=='borrar')modal('<h3>No se puede deshacer</h3><input placeholder="Escribe BORRAR" pattern="BORRAR" required><button class="p">Borrar</button>',()=>save(id,null))});
-$('#add').onclick=()=>modal('<h3>Alta de pedido</h3><input name="n" placeholder="Nombre" required><select name="t"><option>Comer aquí</option><option>Para llevar</option></select><input name="m" placeholder="Mesa"><textarea name="l" rows="5" required placeholder="Un platillo por línea: cantidad, nombre, precio unitario\n2 Tacos de arrachera 90"></textarea><input name="x" placeholder="Notas"><button class="p">Dar de alta</button>',f=>{
-const items=f.l.value.split('\n').filter(x=>x.trim()).map(x=>{const r=x.trim().match(/^(?:(\d+)\s+)?(.+?)(?:\s+\$?(\d+))?$/),c=+r[1]||1;return{c,nombre:r[2],imp:c*(+r[3]||0)}});
-const id='m'+Date.now().toString(36);save(id,{nombre:f.n.value,tipo:f.t.value,mesa:f.m.value,notas:f.x.value,estado:'nuevo',creado:Date.now(),total:items.reduce((a,i)=>a+i.imp,0),personas:[{n:'Pedido',items}]})});
-$('#cfg').onclick=()=>modal(`<h3>Colores por tiempo (minutos)</h3>Naranja<input name="a" type="number" min="1" value="${T[0]}">Rojo<input name="b" type="number" min="2" value="${T[1]}"><button class="p">Guardar</button>`,f=>{T=[+f.a.value,+f.b.value];localStorage.ep_t=JSON.stringify(T);draw()});
-setInterval(()=>draw(),15000);
-if(E.db){ref=localStorage.ep_r;ref?renew():login();setInterval(()=>ref&&renew(),3e6)}else{$('#st').textContent='· modo prueba';load();addEventListener('storage',load);setInterval(load,2000)}
-</script></body></html>
+/* Los datos de Firebase van en config.js */
+const CFG={dbUrl:((window.EP||{}).db||'').replace(/\/$/,''),apiKey:(window.EP||{}).apiKey||''};
+/* RAPIDO: 1 = entra sin contraseña (solo pruebas); 0 = pide correo y contraseña */
+const RAPIDO=1,LOCAL=!CFG.dbUrl;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+(+n||0).toLocaleString('es-MX');
+const A=v=>Array.isArray(v)?v:v&&typeof v=='object'?Object.values(v):[];
+const tot=o=>A(o.items).reduce((a,i)=>a+(+i.q||0)*(+i.p||0),0);
+const hoy=ts=>new Date(ts).toDateString()==new Date().toDateString();
+const hora=ts=>new Date(ts).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+let tok='',cred=null,ORD={},seen=null,fresh=new Set(),filt='pend',snd=true,cur=null,met='Efectivo',AC=null,timer=0;
+
+/* ---- datos ---- */
+async function login(email,pw){
+ const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,returnSecureToken:true})});
+ if(!r.ok)throw 0;tok=(await r.json()).idToken}
+async function db(m,p,b,retry){
+ if(LOCAL){const[c,id]=p.split('/'),key='patio_'+c,L=JSON.parse(localStorage.getItem(key)||'{}');
+  if(m=='GET')return L;
+  if(m=='PATCH')L[id]={...L[id],...b};else if(m=='PUT')L[id]=b;else delete L[id];
+  localStorage.setItem(key,JSON.stringify(L));return L}
+ const r=await fetch(CFG.dbUrl+'/'+p+'.json'+(tok?'?auth='+tok:''),{method:m,body:b?JSON.stringify(b):undefined});
+ if(r.status==401&&cred&&!retry){await login(cred.email,cred.pw);return db(m,p,b,1)}
+ if(!r.ok)throw new Error(r.status);return r.json()}
+
+/* ---- sincronización ---- */
+function after(){
+ const ids=Object.keys(ORD).filter(i=>ORD[i]&&ORD[i].ts);
+ if(seen){const nw=ids.filter(i=>!seen.has(i));if(nw.length){nw.forEach(i=>fresh.add(i));beep()}}
+ seen=new Set(ids);render()}
+/* sin Firebase: revisa este navegador cada 2 segundos */
+async function sync(){try{ORD=await db('GET','pedidos')}catch{return}after()}
+/* Firebase: conexión en vivo, solo llegan los cambios (no gasta descarga) */
+let es=null;
+function stream(){
+ if(es)es.close();
+ es=new EventSource(CFG.dbUrl+'/pedidos.json'+(tok?'?auth='+tok:''));
+ es.onopen=()=>$('#off').hidden=true;
+ es.onerror=()=>$('#off').hidden=false;
+ es.addEventListener('put',e=>apply(JSON.parse(e.data),0));
+ es.addEventListener('patch',e=>apply(JSON.parse(e.data),1));
+ es.addEventListener('auth_revoked',()=>login(cred.email,cred.pw).then(stream).catch(()=>{}))}
+function apply(d,merge){
+ const s=d.path.split('/').filter(Boolean);
+ if(!s.length)ORD=merge?{...ORD,...(d.data||{})}:d.data||{};
+ else{let o=ORD;for(let i=0;i<s.length-1;i++)o=o[s[i]]=o[s[i]]||{};
+  const k=s[s.length-1];
+  if(d.data===null)delete o[k];else if(merge)o[k]={...(o[k]||{}),...d.data};else o[k]=d.data}
+ after()}
+function beep(){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+ [880,1175,880,1175].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+  g.gain.setValueAtTime(.3,t+i*.2);g.gain.exponentialRampToValueAtTime(.001,t+i*.2+.18);o.start(t+i*.2);o.stop(t+i*.2+.19)})}catch{}}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,3500)}
+
+/* ---- pantalla ---- */
+const F={pend:o=>o.estado!='hecho',hecho:o=>o.estado=='hecho'&&hoy(o.ts),cobrar:o=>!o.pago,todos:o=>hoy(o.ts)||o.estado!='hecho'||!o.pago};
+function card(o){
+ const min=Math.max(0,Math.floor((Date.now()-o.ts)/6e4)),done=o.estado=='hecho',cls=done?'done':min>25?'late':min>15?'warn':'';
+ const inc=A(o.incluido),adj=A(o.ajustes);
+ return `<article class="oc ${cls} ${fresh.has(o.id)?'new':''}">
+ <header><div><span class="fo">#${esc(o.folio)}</span><small>${hora(o.ts)} · ${done?'hecho':'hace '+min+' min'}</small></div>
+ <div class="tg"><span>${esc(o.servicio)}${o.mesa?' · mesa '+esc(o.mesa):''}</span>${o.pago?`<span class="ok">Pagado · ${esc(o.pago.metodo)}</span>`:'<span class="nb">Sin cobrar</span>'}</div></header>
+ <p class="cl">👤 <b style="color:var(--ink)">${esc(o.nombre)}</b> · ${+o.personas||1} persona${o.personas>1?'s':''}</p>
+ <ul class="it">${A(o.items).map(i=>`<li><b>${+i.q}×</b> ${esc(i.n)}<em>${money(i.q*i.p)}</em>${A(i.d).length?`<ul>${A(i.d).map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul>
+ ${inc.length?`<div class="bx"><h4>Incluido y menús</h4>${inc.map(x=>`<p><b>${esc(x.t)}${x.q>1?' ×'+x.q:''}:</b> ${esc(A(x.items).join(', '))}${A(x.bebidas).length?`<br><b>Bebidas:</b> ${esc(A(x.bebidas).join(', '))}`:''}</p>`).join('')}</div>`:''}
+ ${adj.length?`<div class="bx wr"><h4>Ajustes a todo el pedido</h4>${esc(adj.join(', '))}</div>`:''}
+ ${o.notas?`<div class="bx wr"><h4>Notas del cliente</h4>${esc(o.notas)}</div>`:''}
+ <div class="tot"><span>Total</span><b>${money(tot(o))}</b></div>
+ <div class="acts" data-id="${esc(o.id)}">
+  <button class="b p" data-a="done">${done?'↩ Reabrir':'✓ Marcar hecho'}</button>
+  <button class="b" data-a="pay">${o.pago?'Cobro ✓ (editar)':'💵 Cobrar'}</button>
+  <button class="b" data-a="print">🖨 Ticket</button>
+  <button class="b r" data-a="del">Eliminar</button>
+ </div></article>`}
+function render(){
+ const L=Object.entries(ORD).filter(([,o])=>o&&o.ts).map(([id,o])=>({...o,id}));
+ document.querySelectorAll('#tabs button').forEach(b=>b.lastElementChild.textContent='('+L.filter(F[b.dataset.f]).length+')');
+ const v=L.filter(F[filt]).sort((a,b)=>filt=='pend'?a.ts-b.ts:b.ts-a.ts);
+ $('#grid').innerHTML=v.length?v.map(card).join(''):'<p class="empty">No hay pedidos aquí por ahora.</p>';
+ $('#cob').textContent=money(L.filter(o=>o.pago&&hoy(o.pago.ts)).reduce((a,o)=>a+tot(o),0));
+ const n=L.filter(F.pend).length;document.title=(n?'('+n+') ':'')+'Cocina · El Patio'}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x==b));render()};
+$('#snd').onclick=()=>{snd=!snd;$('#snd').textContent='🔔 Sonido: '+(snd?'sí':'no');if(snd)beep()};
+
+/* ---- acciones ---- */
+async function upd(o,patch){try{await db('PATCH','pedidos/'+o.id,patch);Object.assign(ORD[o.id],patch);render();return true}catch{toast('No se pudo guardar, intenta de nuevo');return false}}
+$('#grid').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.parentNode.dataset.id,o={...ORD[id],id};fresh.delete(id);
+ ({done:()=>upd(o,o.estado=='hecho'?{estado:'pendiente',hechoTs:null}:{estado:'hecho',hechoTs:Date.now()}),pay:()=>openPay(o),print:()=>ticket(o),del:()=>borrar(o)})[b.dataset.a]()};
+
+/* cobro */
+function openPay(o){cur=o;met=o.pago?o.pago.metodo:'Efectivo';$('#pf').textContent='#'+o.folio;$('#pt').textContent=money(tot(o));$('#rc').value=o.pago&&o.pago.metodo=='Efectivo'?o.pago.recibido:'';mchips();chg();$('#pay').showModal()}
+function mchips(){$('#pm').innerHTML=['Efectivo','Tarjeta','Transferencia'].map(m=>`<button type="button" aria-pressed="${m==met}">${m}</button>`).join('')}
+function chg(){const t=tot(cur),r=+$('#rc').value||0,ef=met=='Efectivo';$('#rcw').hidden=$('#pex').hidden=!ef;
+ $('#cg').textContent=!ef?'':r>=t?'Cambio: '+money(r-t):'Faltan '+money(t-r);$('#pok').disabled=ef&&r<t}
+$('#pm').onclick=e=>{const b=e.target.closest('button');if(!b)return;met=b.textContent;mchips();chg()};
+$('#rc').oninput=chg;$('#pex').onclick=()=>{$('#rc').value=tot(cur);chg()};$('#pcx').onclick=()=>$('#pay').close();
+$('#pok').onclick=async()=>{const t=tot(cur),ef=met=='Efectivo',r=ef?+$('#rc').value:t;
+ if(await upd(cur,{pago:{metodo:met,recibido:r,cambio:Math.max(0,r-t),ts:Date.now()}})){$('#pay').close();toast_ok('Cobro registrado')}};
+function toast_ok(m){const t=$('#toast');t.style.background='var(--sage)';t.style.color='#17201b';toast(m);setTimeout(()=>{t.style.background='';t.style.color=''},3600)}
+
+/* eliminar (motivo + folio + contraseña + registro) */
+function openDel(o){cur=o;$('#df').textContent='#'+o.folio;$('#dsum').textContent=o.nombre+' · '+money(tot(o))+(o.pago?' · YA ESTÁ COBRADO':'');
+ ['#dm','#dc','#dp'].forEach(s=>$(s).value='');$('#derr').textContent='';chk();$('#del').showModal()}
+function chk(){$('#dok').disabled=!($('#dm').value&&$('#dc').value.trim().toUpperCase()==String(cur.folio).toUpperCase()&&(RAPIDO||$('#dp').value))}
+['#dm','#dc','#dp'].forEach(s=>$(s).oninput=chk);$('#dcx').onclick=()=>$('#del').close();
+$('#dok').onclick=async()=>{
+ if(!RAPIDO)try{await login(cred.email,$('#dp').value)}catch{$('#derr').textContent='Contraseña incorrecta.';return}
+ const{id,...o}=cur;
+ try{await db('PUT','eliminados/'+id,{...o,motivo:$('#dm').value,eliminadoTs:Date.now(),eliminadoPor:cred.email});
+  await db('DELETE','pedidos/'+id);delete ORD[id];render();$('#del').close();toast_ok('Pedido eliminado y registrado')}
+ catch{$('#derr').textContent='No se pudo eliminar, intenta de nuevo.'}};
+
+/* pruebas: elimina de un toque, sin confirmar */
+async function borrar(o){try{await db('DELETE','pedidos/'+o.id);delete ORD[o.id];render();toast_ok('Pedido eliminado')}catch{toast('No se pudo eliminar, intenta de nuevo')}}
+
+/* ticket */
+function ticket(o){
+ const p=o.pago,R=(a,b)=>`<div class="r"><span>${a}</span><span>${b}</span></div>`,inc=A(o.incluido),adj=A(o.ajustes);
+ $('#tk').innerHTML=`<h2>EL PATIO</h2><p class="c">Cocina de casa desde 1999<br>Av. 1° de Mayo, Mz 031, San Lorenzo<br>Tlalnepantla, Edo. Méx. · Tel. 55 6939 5408</p><hr>
+ <p><b>FOLIO #${esc(o.folio)}</b><br>${new Date(o.ts).toLocaleString('es-MX')}<br>Cliente: ${esc(o.nombre)}<br>${esc(o.servicio)}${o.mesa?' · Mesa '+esc(o.mesa):''} · ${+o.personas||1} pers.</p><hr>`
+ +A(o.items).map(i=>R(i.q+' x '+esc(i.n),money(i.q*i.p))+A(i.d).map(d=>`<div class="d">- ${esc(d)}</div>`).join('')).join('')
+ +(inc.length?'<hr><b>INCLUIDO</b>'+inc.map(x=>`<p>${esc(x.t)}${x.q>1?' x'+x.q:''}: ${esc(A(x.items).join(', '))}${A(x.bebidas).length?'<br>Bebidas: '+esc(A(x.bebidas).join(', ')):''}</p>`).join(''):'')
+ +(adj.length?`<hr><p><b>AJUSTES:</b> ${esc(adj.join(', '))}</p>`:'')+(o.notas?`<p><b>NOTAS:</b> ${esc(o.notas)}</p>`:'')
+ +'<hr>'+R('<b>TOTAL</b>','<b>'+money(tot(o))+'</b>')
+ +(p?R('Pago ('+esc(p.metodo)+')',money(p.recibido))+(p.cambio>0?R('Cambio',money(p.cambio)):'')+'<p class="c"><b>PAGADO</b></p>':'<p class="c"><b>PENDIENTE DE COBRO</b></p>')
+ +'<hr><p class="c">¡Gracias por tu visita!</p>';
+ setTimeout(()=>print(),60)}
+
+/* ---- sesión ---- */
+function entrar(){$('#lg').hidden=true;$('#app').hidden=false;
+ if(LOCAL){sync();setInterval(sync,2000)}
+ else{stream();if(!RAPIDO)setInterval(()=>login(cred.email,cred.pw).then(stream).catch(()=>{}),50*60*1000)}
+ setInterval(render,30000)}
+$('#lf').onsubmit=async e=>{e.preventDefault();const em=$('#em').value.trim(),pw=$('#pw').value;
+ try{await login(em,pw)}catch{$('#le').textContent='Correo o contraseña incorrectos.';return}
+ cred={email:em,pw};$('#pw').value='';entrar()};
+if(RAPIDO){cred={email:'prueba'};$('#dp').parentNode.hidden=true;$('#out').hidden=true;entrar()}
+$('#out').onclick=()=>{if(confirm('¿Cerrar la sesión de cocina?'))location.reload()};
+</script>
+</body>
+</html>
+
